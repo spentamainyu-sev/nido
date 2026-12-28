@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nido</string>
+    <string name="notification_channel_progress_name">Progres Unduhan</string>
+    <string name="notification_channel_progress_desc">Menampilkan progres unduhan yang sedang berjalan</string>
+    <string name="notification_channel_status_name">Status Unduhan</string>
+    <string name="notification_channel_status_desc">Memberi tahu saat unduhan selesai atau gagal</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_open">Buka</string>
+</resources>

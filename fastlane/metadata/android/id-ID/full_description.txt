@@ -1,0 +1,11 @@
+Nido (Nice Downloader) adalah aplikasi pengunduh media open-source berbahasa Indonesia untuk Android.
+
+Cukup bagikan (Share) atau tempel (Paste) link dari YouTube, TikTok, Instagram, X, Facebook, dan ribuan situs lain yang didukung yt-dlp, lalu simpan langsung ke perangkatmu tanpa iklan, tanpa tombol palsu, dan tanpa akun.
+
+Fitur:
+- 4 preset simpel: Video Terbaik, Hemat Kuota, Audio MP3, dan Tanpa Watermark.
+- Mode Lanjutan tersembunyi untuk resolusi manual, subtitle, dan cookies lokal.
+- Antrean batch dengan kontrol Jeda, Lanjut, Batal, dan Ulang.
+- Riwayat lengkap yang bisa dicari, dibuka, dibagikan, dan diunduh ulang.
+- Pembaruan engine yt-dlp langsung dari dalam aplikasi.
+- Desain Material You (Dynamic Color) dan mode gelap mengikuti sistem.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft circular container matching Nido Material You style -->
+    <path
+        android:fillColor="#A7F0DD"
+        android:pathData="M54,28c14.36,0 26,11.64 26,26s-11.64,26 -26,26s-26,-11.64 -26,-26s11.64,-26 26,-26z" />
+    <!-- Friendly rounded downward arrow -->
+    <path
+        android:fillColor="#00201A"
+        android:pathData="M54,39c1.66,0 3,1.34 3,3v14.76l4.88,-4.88c1.17,-1.17 3.07,-1.17 4.24,0c1.17,1.17 1.17,3.07 0,4.24l-10,10c-1.17,1.17 -3.07,1.17 -4.24,0l-10,-10c-1.17,-1.17 -1.17,-3.07 0,-4.24c1.17,-1.17 3.07,-1.17 4.24,0L51,56.76V42c0,-1.66 1.34,-3 3,-3z" />
+    <!-- Warm coral dot accent -->
+    <path
+        android:fillColor="#FF7A59"
+        android:pathData="M41,70h26c1.66,0 3,1.34 3,3s-1.34,3 -3,3H41c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3z" />
+</vector>
