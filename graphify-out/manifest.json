@@ -1,0 +1,386 @@
+{
+  ".github/workflows/release.yml": {
+    "mtime": 1798456049.4168022,
+    "seen": 1798549476.8666422,
+    "ast_hash": "c2b6263f2b8b9bcabb3afa31d91a3e92",
+    "semantic_hash": "c2b6263f2b8b9bcabb3afa31d91a3e92"
+  },
+  "app/build.gradle.kts": {
+    "mtime": 1798456658.777547,
+    "seen": 1798549476.8666542,
+    "ast_hash": "e2d80360f0117d7e5a34effc2543956f",
+    "semantic_hash": "e2d80360f0117d7e5a34effc2543956f"
+  },
+  "app/schemas/id.nido.downloader.data.local.NidoDatabase/1.json": {
+    "mtime": 1798452732.5025606,
+    "seen": 1798549476.8666584,
+    "ast_hash": "5a19e93dc7b40bd949a3fd6a78cd08e8",
+    "semantic_hash": "5a19e93dc7b40bd949a3fd6a78cd08e8"
+  },
+  "app/src/main/java/id/nido/downloader/MainActivity.kt": {
+    "mtime": 1798455983.49444,
+    "seen": 1798549476.866661,
+    "ast_hash": "2377453316e2cada3f8e394f6bc08fbf",
+    "semantic_hash": "2377453316e2cada3f8e394f6bc08fbf"
+  },
+  "app/src/main/java/id/nido/downloader/NidoApplication.kt": {
+    "mtime": 1798456022.082172,
+    "seen": 1798549476.8666635,
+    "ast_hash": "4b9a475fb1e97190ceb955506b6de07f",
+    "semantic_hash": "4b9a475fb1e97190ceb955506b6de07f"
+  },
+  "app/src/main/java/id/nido/downloader/core/engine/MediaEngine.kt": {
+    "mtime": 1798452257.8797474,
+    "seen": 1798549476.8666654,
+    "ast_hash": "c180a0fca19f328228ab1d0d9ed5f69c",
+    "semantic_hash": "c180a0fca19f328228ab1d0d9ed5f69c"
+  },
+  "app/src/main/java/id/nido/downloader/core/engine/VerifiedYtDlpUpdater.kt": {
+    "mtime": 1798457057.69765,
+    "seen": 1798549476.866668,
+    "ast_hash": "50e261c9d6762e5b89ca33477c442fdc",
+    "semantic_hash": "50e261c9d6762e5b89ca33477c442fdc"
+  },
+  "app/src/main/java/id/nido/downloader/core/engine/YoutubeDlAndroidEngine.kt": {
+    "mtime": 1798456660.9337435,
+    "seen": 1798549476.8666704,
+    "ast_hash": "f17a3e5a32e17b13a6942884899084e8",
+    "semantic_hash": "f17a3e5a32e17b13a6942884899084e8"
+  },
+  "app/src/main/java/id/nido/downloader/core/engine/YtDlpRequestBuilder.kt": {
+    "mtime": 1798455969.7531056,
+    "seen": 1798549476.8666723,
+    "ast_hash": "d7348e60099b94cad8b871bcf4c0876c",
+    "semantic_hash": "d7348e60099b94cad8b871bcf4c0876c"
+  },
+  "app/src/main/java/id/nido/downloader/core/error/IndonesianErrorMapper.kt": {
+    "mtime": 1798455945.1307068,
+    "seen": 1798549476.8666744,
+    "ast_hash": "63e8998f8d4b22a951346be9ac4c9e5c",
+    "semantic_hash": "63e8998f8d4b22a951346be9ac4c9e5c"
+  },
+  "app/src/main/java/id/nido/downloader/core/logging/DebugLogStore.kt": {
+    "mtime": 1798455939.7781842,
+    "seen": 1798549476.8666768,
+    "ast_hash": "6523647fcd52758dc60f2622d3223d43",
+    "semantic_hash": "6523647fcd52758dc60f2622d3223d43"
+  },
+  "app/src/main/java/id/nido/downloader/core/logging/SecretRedactor.kt": {
+    "mtime": 1798455938.2500348,
+    "seen": 1798549476.8666792,
+    "ast_hash": "032bc554bb78a56fb157f603b2ad9fc5",
+    "semantic_hash": "032bc554bb78a56fb157f603b2ad9fc5"
+  },
+  "app/src/main/java/id/nido/downloader/core/model/NidoModels.kt": {
+    "mtime": 1798452200.7340817,
+    "seen": 1798549476.8666818,
+    "ast_hash": "724ac837cd3cc06b6fb57f613a75ae31",
+    "semantic_hash": "724ac837cd3cc06b6fb57f613a75ae31"
+  },
+  "app/src/main/java/id/nido/downloader/core/storage/CookiesStore.kt": {
+    "mtime": 1798455964.6606102,
+    "seen": 1798549476.8666842,
+    "ast_hash": "a48b921a5a3ac9b2bbc4400fa2ad4dd7",
+    "semantic_hash": "a48b921a5a3ac9b2bbc4400fa2ad4dd7"
+  },
+  "app/src/main/java/id/nido/downloader/core/storage/FilenameSanitizer.kt": {
+    "mtime": 1798456195.8067272,
+    "seen": 1798549476.866686,
+    "ast_hash": "33c470039448993a05a4ecb4f6962057",
+    "semantic_hash": "33c470039448993a05a4ecb4f6962057"
+  },
+  "app/src/main/java/id/nido/downloader/core/storage/MediaOutputPublisher.kt": {
+    "mtime": 1798455968.6289964,
+    "seen": 1798549476.8666885,
+    "ast_hash": "29eb773b4ff7e7e058b872a8c01233ad",
+    "semantic_hash": "29eb773b4ff7e7e058b872a8c01233ad"
+  },
+  "app/src/main/java/id/nido/downloader/core/util/Formatters.kt": {
+    "mtime": 1798452207.3465989,
+    "seen": 1798549476.8666909,
+    "ast_hash": "cb50fef2050947013f3d5f364923c27e",
+    "semantic_hash": "cb50fef2050947013f3d5f364923c27e"
+  },
+  "app/src/main/java/id/nido/downloader/core/util/UrlUtils.kt": {
+    "mtime": 1798455948.0509918,
+    "seen": 1798549476.8666928,
+    "ast_hash": "6a2c001c0c15602af6b2a6dda066427a",
+    "semantic_hash": "6a2c001c0c15602af6b2a6dda066427a"
+  },
+  "app/src/main/java/id/nido/downloader/data/local/NidoDaos.kt": {
+    "mtime": 1798452223.5762093,
+    "seen": 1798549476.8666952,
+    "ast_hash": "8f77f958abdc3c1bab6c52c8fdd974be",
+    "semantic_hash": "8f77f958abdc3c1bab6c52c8fdd974be"
+  },
+  "app/src/main/java/id/nido/downloader/data/local/NidoDatabase.kt": {
+    "mtime": 1798452228.044676,
+    "seen": 1798549476.8666975,
+    "ast_hash": "828cd68f98eba2fa96420358dc6912e5",
+    "semantic_hash": "828cd68f98eba2fa96420358dc6912e5"
+  },
+  "app/src/main/java/id/nido/downloader/data/local/NidoEntities.kt": {
+    "mtime": 1798452222.72412,
+    "seen": 1798549476.8666997,
+    "ast_hash": "45e04fe992cd9515d8e8a8e75fd8608d",
+    "semantic_hash": "45e04fe992cd9515d8e8a8e75fd8608d"
+  },
+  "app/src/main/java/id/nido/downloader/data/prefs/UserPreferencesRepository.kt": {
+    "mtime": 1798452229.9128706,
+    "seen": 1798549476.8667018,
+    "ast_hash": "d24e9b0042d9f48df67a5500689aeeab",
+    "semantic_hash": "d24e9b0042d9f48df67a5500689aeeab"
+  },
+  "app/src/main/java/id/nido/downloader/di/NidoAppContainer.kt": {
+    "mtime": 1798455971.0292296,
+    "seen": 1798549476.8667045,
+    "ast_hash": "0ba79e3fa117c4f691159fe1e2d944a9",
+    "semantic_hash": "0ba79e3fa117c4f691159fe1e2d944a9"
+  },
+  "app/src/main/java/id/nido/downloader/feature/download/AdvancedOptionsSheet.kt": {
+    "mtime": 1798452332.695145,
+    "seen": 1798549476.8667066,
+    "ast_hash": "502fe8ec98906a47dca449633cc24967",
+    "semantic_hash": "502fe8ec98906a47dca449633cc24967"
+  },
+  "app/src/main/java/id/nido/downloader/feature/download/DownloadScreen.kt": {
+    "mtime": 1798456017.977776,
+    "seen": 1798549476.866709,
+    "ast_hash": "d99b09dc1a2bc2e26f25cbc770d67d86",
+    "semantic_hash": "d99b09dc1a2bc2e26f25cbc770d67d86"
+  },
+  "app/src/main/java/id/nido/downloader/feature/download/DownloadUiState.kt": {
+    "mtime": 1798452308.044751,
+    "seen": 1798549476.8667114,
+    "ast_hash": "ebe9f966760364517091b4238999d8ea",
+    "semantic_hash": "ebe9f966760364517091b4238999d8ea"
+  },
+  "app/src/main/java/id/nido/downloader/feature/download/DownloadViewModel.kt": {
+    "mtime": 1798456005.2405457,
+    "seen": 1798549476.8667135,
+    "ast_hash": "e43b618022f063be9b280940dd2da914",
+    "semantic_hash": "e43b618022f063be9b280940dd2da914"
+  },
+  "app/src/main/java/id/nido/downloader/feature/history/HistoryScreen.kt": {
+    "mtime": 1798452824.978274,
+    "seen": 1798549476.8667157,
+    "ast_hash": "ffa04bb2bc13c2fa81831435e80be394",
+    "semantic_hash": "ffa04bb2bc13c2fa81831435e80be394"
+  },
+  "app/src/main/java/id/nido/downloader/feature/history/HistoryViewModel.kt": {
+    "mtime": 1798456031.987126,
+    "seen": 1798549476.8667176,
+    "ast_hash": "7ead592c3a5757869010ed2a993a0860",
+    "semantic_hash": "7ead592c3a5757869010ed2a993a0860"
+  },
+  "app/src/main/java/id/nido/downloader/feature/queue/QueueScreen.kt": {
+    "mtime": 1798452350.0928118,
+    "seen": 1798549476.86672,
+    "ast_hash": "35ec040c7723449982382ce306ed8527",
+    "semantic_hash": "35ec040c7723449982382ce306ed8527"
+  },
+  "app/src/main/java/id/nido/downloader/feature/queue/QueueViewModel.kt": {
+    "mtime": 1798452348.3486454,
+    "seen": 1798549476.866722,
+    "ast_hash": "9a617f2f0a21df2def181d7ed275358d",
+    "semantic_hash": "9a617f2f0a21df2def181d7ed275358d"
+  },
+  "app/src/main/java/id/nido/downloader/feature/settings/SettingsScreen.kt": {
+    "mtime": 1798456005.636584,
+    "seen": 1798549476.8667243,
+    "ast_hash": "396b2224a74466afdea782281da6e796",
+    "semantic_hash": "396b2224a74466afdea782281da6e796"
+  },
+  "app/src/main/java/id/nido/downloader/feature/settings/SettingsViewModel.kt": {
+    "mtime": 1798452374.8351529,
+    "seen": 1798549476.8667264,
+    "ast_hash": "0948778e29e1834523a9c4d68a8ba637",
+    "semantic_hash": "0948778e29e1834523a9c4d68a8ba637"
+  },
+  "app/src/main/java/id/nido/downloader/service/DownloadForegroundService.kt": {
+    "mtime": 1798452288.4868224,
+    "seen": 1798549476.8667285,
+    "ast_hash": "e30530f637a157d1882c9cddfd53af8f",
+    "semantic_hash": "e30530f637a157d1882c9cddfd53af8f"
+  },
+  "app/src/main/java/id/nido/downloader/service/DownloadNotifications.kt": {
+    "mtime": 1798455983.0223942,
+    "seen": 1798549476.8667305,
+    "ast_hash": "a8f84bc26659419f552d4138789e86e7",
+    "semantic_hash": "a8f84bc26659419f552d4138789e86e7"
+  },
+  "app/src/main/java/id/nido/downloader/service/DownloadQueueManager.kt": {
+    "mtime": 1798456003.7043974,
+    "seen": 1798549476.8667326,
+    "ast_hash": "5a44a86bd5e09a6a192afad17dead7da",
+    "semantic_hash": "5a44a86bd5e09a6a192afad17dead7da"
+  },
+  "app/src/main/java/id/nido/downloader/ui/components/NidoComponents.kt": {
+    "mtime": 1798452191.76538,
+    "seen": 1798549476.8667345,
+    "ast_hash": "2cddefdc5ae9dd82a2fb09b7dcd9f1ea",
+    "semantic_hash": "2cddefdc5ae9dd82a2fb09b7dcd9f1ea"
+  },
+  "app/src/main/java/id/nido/downloader/ui/navigation/NidoApp.kt": {
+    "mtime": 1798452394.3609776,
+    "seen": 1798549476.866737,
+    "ast_hash": "4aa1a9550338b3b85a48c9c2da9fc428",
+    "semantic_hash": "4aa1a9550338b3b85a48c9c2da9fc428"
+  },
+  "app/src/main/java/id/nido/downloader/ui/theme/NidoColors.kt": {
+    "mtime": 1798452181.4085686,
+    "seen": 1798549476.866739,
+    "ast_hash": "f48aee91826f1265e72e157d8aafe6d3",
+    "semantic_hash": "f48aee91826f1265e72e157d8aafe6d3"
+  },
+  "app/src/main/java/id/nido/downloader/ui/theme/NidoDimensions.kt": {
+    "mtime": 1798452186.044932,
+    "seen": 1798549476.866741,
+    "ast_hash": "b52eb2d26ded4245928d31d10173e666",
+    "semantic_hash": "b52eb2d26ded4245928d31d10173e666"
+  },
+  "app/src/main/java/id/nido/downloader/ui/theme/NidoTheme.kt": {
+    "mtime": 1798452191.5173604,
+    "seen": 1798549476.866743,
+    "ast_hash": "4c707b474bb281cd5e108515f63d4ab7",
+    "semantic_hash": "4c707b474bb281cd5e108515f63d4ab7"
+  },
+  "app/src/main/java/id/nido/downloader/ui/theme/NidoTypography.kt": {
+    "mtime": 1798452182.2886376,
+    "seen": 1798549476.866745,
+    "ast_hash": "7740dc9f53c392a49b617ac2ba434449",
+    "semantic_hash": "7740dc9f53c392a49b617ac2ba434449"
+  },
+  "app/src/test/java/id/nido/downloader/core/FilenameSanitizerTest.kt": {
+    "mtime": 1798452443.845523,
+    "seen": 1798549476.8667474,
+    "ast_hash": "d362def141a848dfbb3abca918125ccd",
+    "semantic_hash": "d362def141a848dfbb3abca918125ccd"
+  },
+  "app/src/test/java/id/nido/downloader/core/IndonesianErrorMapperTest.kt": {
+    "mtime": 1798452434.0686336,
+    "seen": 1798549476.8667517,
+    "ast_hash": "21bc8e72680db675d11f1ba335f027c2",
+    "semantic_hash": "21bc8e72680db675d11f1ba335f027c2"
+  },
+  "app/src/test/java/id/nido/downloader/core/SecurityRegressionTest.kt": {
+    "mtime": 1798456057.9216185,
+    "seen": 1798549476.8667538,
+    "ast_hash": "2f3f90d9e1a3e461e7c3246076e26849",
+    "semantic_hash": "2f3f90d9e1a3e461e7c3246076e26849"
+  },
+  "app/src/test/java/id/nido/downloader/core/UrlUtilsTest.kt": {
+    "mtime": 1798452430.7723327,
+    "seen": 1798549476.8667557,
+    "ast_hash": "a4924063dfc142473b2927e9a2906789",
+    "semantic_hash": "a4924063dfc142473b2927e9a2906789"
+  },
+  "app/src/test/java/id/nido/downloader/core/VerifiedYtDlpUpdaterTest.kt": {
+    "mtime": 1798456825.5366955,
+    "seen": 1798549476.866758,
+    "ast_hash": "fc6162c968cb9becba9b1975fba13543",
+    "semantic_hash": "fc6162c968cb9becba9b1975fba13543"
+  },
+  "app/src/test/java/id/nido/downloader/core/YtDlpRequestBuilderTest.kt": {
+    "mtime": 1798452432.3604777,
+    "seen": 1798549476.8667603,
+    "ast_hash": "3b17081525c057a26f9ac1e3e23d4ea6",
+    "semantic_hash": "3b17081525c057a26f9ac1e3e23d4ea6"
+  },
+  "app/src/test/java/id/nido/downloader/service/DownloadQueueManagerTest.kt": {
+    "mtime": 1798456056.9895291,
+    "seen": 1798549476.8667622,
+    "ast_hash": "4485fed0ba87904e47abf15fe1031124",
+    "semantic_hash": "4485fed0ba87904e47abf15fe1031124"
+  },
+  "build.gradle.kts": {
+    "mtime": 1798452150.5061443,
+    "seen": 1798549476.8667643,
+    "ast_hash": "b938f07e9cf543d1c5c5eae802b4a5a4",
+    "semantic_hash": "b938f07e9cf543d1c5c5eae802b4a5a4"
+  },
+  "settings.gradle.kts": {
+    "mtime": 1798452150.0221062,
+    "seen": 1798549476.8667665,
+    "ast_hash": "38af458fb4fbedc9d69f207020245441",
+    "semantic_hash": "38af458fb4fbedc9d69f207020245441"
+  },
+  ".agents/1-PRD.md": {
+    "mtime": 1798452067.545539,
+    "seen": 1798549476.8667686,
+    "ast_hash": "8c9ce2bfc49db49f62c1985019fc3ab1",
+    "semantic_hash": "8c9ce2bfc49db49f62c1985019fc3ab1"
+  },
+  ".agents/2-TECH-SPEC.md": {
+    "mtime": 1798452107.7187736,
+    "seen": 1798549476.866771,
+    "ast_hash": "7bb7fdb566f307afc49da761848a38c6",
+    "semantic_hash": "7bb7fdb566f307afc49da761848a38c6"
+  },
+  ".agents/3-TASKS.md": {
+    "mtime": 1798453155.1093261,
+    "seen": 1798549476.866773,
+    "ast_hash": "05056af02a998a226188a437f8283c9f",
+    "semantic_hash": "05056af02a998a226188a437f8283c9f"
+  },
+  ".agents/3-TASKS/2026-12-28_nido-mvp.md": {
+    "mtime": 1798453155.447636,
+    "seen": 1798549476.866775,
+    "ast_hash": "be3954c1cf2aff0c8bc33e0aa5dd6120",
+    "semantic_hash": "be3954c1cf2aff0c8bc33e0aa5dd6120"
+  },
+  ".agents/REVIEW.md": {
+    "mtime": 1798457234.2535133,
+    "seen": 1798549476.8667772,
+    "ast_hash": "adf0255f64ee69b5c938bb45220fd9b2",
+    "semantic_hash": "adf0255f64ee69b5c938bb45220fd9b2"
+  },
+  "DESIGN.md": {
+    "mtime": 1798452067.549346,
+    "seen": 1798549476.8667793,
+    "ast_hash": "dc40659323d7a98d95f0c5dee09f7398",
+    "semantic_hash": "dc40659323d7a98d95f0c5dee09f7398"
+  },
+  "README.md": {
+    "mtime": 1798459149.0693593,
+    "seen": 1798549476.8667815,
+    "ast_hash": "50fbc4b6abb85f5c677933d6008fa802",
+    "semantic_hash": "50fbc4b6abb85f5c677933d6008fa802"
+  },
+  "THIRD_PARTY_NOTICES.md": {
+    "mtime": 1798456661.5698016,
+    "seen": 1798549476.8667834,
+    "ast_hash": "912ed2cce49942620c4f931063d2b31a",
+    "semantic_hash": "912ed2cce49942620c4f931063d2b31a"
+  },
+  "THREAT-MODEL.md": {
+    "mtime": 1798454211.9177463,
+    "seen": 1798549476.8667855,
+    "ast_hash": "bd22a148b06df387b03c6fa4d19bd30c",
+    "semantic_hash": "bd22a148b06df387b03c6fa4d19bd30c"
+  },
+  "fastlane/metadata/android/id-ID/full_description.txt": {
+    "mtime": 1798452406.0100577,
+    "seen": 1798549476.866788,
+    "ast_hash": "a560c2da22d794fde85de13aa37d39df",
+    "semantic_hash": "a560c2da22d794fde85de13aa37d39df"
+  },
+  "fastlane/metadata/android/id-ID/short_description.txt": {
+    "mtime": 1798452403.1737952,
+    "seen": 1798549476.8667898,
+    "ast_hash": "fc5bea590c182ee59ab9513483f77304",
+    "semantic_hash": "fc5bea590c182ee59ab9513483f77304"
+  },
+  "fastlane/metadata/android/id-ID/title.txt": {
+    "mtime": 1798452402.1977048,
+    "seen": 1798549476.866792,
+    "ast_hash": "4761263f934b040b484c44af93c50784",
+    "semantic_hash": "4761263f934b040b484c44af93c50784"
+  },
+  "docs/assets/nido-logo.svg": {
+    "mtime": 1798459148.6053174,
+    "seen": 1798549476.8667943,
+    "ast_hash": "57f2e247f9e71a40900ddf726d2b8cf7",
+    "semantic_hash": "57f2e247f9e71a40900ddf726d2b8cf7"
+  }
+}
