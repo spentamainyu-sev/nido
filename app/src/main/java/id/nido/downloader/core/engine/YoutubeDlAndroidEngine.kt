@@ -135,20 +135,45 @@ class YoutubeDlAndroidEngine(
                 cookiesFile = params.cookiesFile
             )
             val request = toYoutubeDLRequest(spec)
-            logStore.log("DL", "Start task=${params.taskId} preset=${params.preset.name} url=${SecretRedactor.sanitizeUrlForLog(params.url)}")
+            val activeClip = effectiveAdvanced.clipRange?.takeIf { it.isValid() }
+            val clipLog = activeClip?.let { " clip=${it.startSeconds}-${it.endSeconds}s" }.orEmpty()
+            logStore.log("DL", "Start task=${params.taskId} preset=${params.preset.name}$clipLog url=${SecretRedactor.sanitizeUrlForLog(params.url)}")
 
             val response = YoutubeDL.getInstance().execute(
                 request = request,
                 processId = params.taskId
             ) { progress, etaInSeconds, line ->
-                val speed = YtDlpRequestBuilder.parseSpeed(line)
-                onProgress(
-                    EngineProgress(
-                        percent = progress.coerceIn(0f, 100f),
-                        speedText = speed,
-                        etaSeconds = etaInSeconds.coerceAtLeast(0L)
+                val ffmpegProgress = if (activeClip != null && progress < 0f) {
+                    YtDlpRequestBuilder.parseFfmpegProgress(line)
+                } else {
+                    null
+                }
+                if (ffmpegProgress != null && activeClip != null && activeClip.durationSeconds > 0L) {
+                    val clipDuration = activeClip.durationSeconds.toDouble()
+                    val computedPercent = ((ffmpegProgress.elapsedSeconds / clipDuration) * 100.0)
+                        .toFloat()
+                        .coerceIn(0f, 99f)
+                    val remaining = (clipDuration - ffmpegProgress.elapsedSeconds).coerceAtLeast(0.0)
+                    val computedEta = ffmpegProgress.speedMultiplier?.let { speed ->
+                        (remaining / speed).toLong()
+                    } ?: etaInSeconds.coerceAtLeast(0L)
+                    onProgress(
+                        EngineProgress(
+                            percent = computedPercent,
+                            speedText = ffmpegProgress.speedText,
+                            etaSeconds = computedEta.coerceAtLeast(0L)
+                        )
                     )
-                )
+                } else {
+                    val speed = YtDlpRequestBuilder.parseSpeed(line)
+                    onProgress(
+                        EngineProgress(
+                            percent = progress.coerceIn(0f, 100f),
+                            speedText = speed,
+                            etaSeconds = etaInSeconds.coerceAtLeast(0L)
+                        )
+                    )
+                }
             }
 
             val finalFile = findDownloadedFile(params.outputDir)

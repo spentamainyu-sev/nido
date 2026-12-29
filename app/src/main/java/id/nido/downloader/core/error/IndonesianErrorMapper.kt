@@ -111,6 +111,16 @@ object IndonesianErrorMapper {
                 technicalDetail = text
             )
 
+            lower.contains("download-sections") ||
+                lower.contains("download_sections") ||
+                lower.contains("invalid duration") ||
+                (lower.contains("ffmpeg") && (lower.contains("cut") || lower.contains("section") || lower.contains("trim"))) -> UserFacingError(
+                title = "Potong durasi gagal",
+                message = "Bagian waktu yang dipilih belum bisa dipotong untuk link ini. Pastikan rentang waktu sesuai durasi video atau coba unduh penuh.",
+                suggestedAction = ErrorAction.RETRY,
+                technicalDetail = text
+            )
+
             lower.contains("nsig") ||
                 lower.contains("signature") ||
                 lower.contains("unable to extract") ||

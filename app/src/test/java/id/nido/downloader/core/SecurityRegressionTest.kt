@@ -131,4 +131,19 @@ class SecurityRegressionTest {
         assertFalse(CookiesStore.isValidNetscapeCookies("hello world not cookies"))
         assertFalse(CookiesStore.isValidNetscapeCookies(""))
     }
+
+    @Test
+    fun `clip range strictly prevents flag injection and unsafe filename characters`() {
+        assertNull(id.nido.downloader.core.util.Formatters.parseTimestampToSeconds("05:00;id"))
+        assertNull(id.nido.downloader.core.util.Formatters.parseTimestampToSeconds("--exec=evil"))
+        val arg = id.nido.downloader.core.model.ClipRange(300L, 600L).toYtDlpSectionArg()
+        assertEquals("*300-600", arg)
+        assertFalse(arg.startsWith("-"))
+        val tag = id.nido.downloader.core.util.Formatters.formatClipFilenameTag(
+            id.nido.downloader.core.model.ClipRange(300L, 600L)
+        )
+        assertEquals("05m00s-10m00s", tag)
+        assertFalse(tag.contains('/'))
+        assertFalse(tag.contains(':'))
+    }
 }

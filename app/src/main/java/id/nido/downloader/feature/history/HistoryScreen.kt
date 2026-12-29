@@ -270,9 +270,15 @@ private fun HistoryItemCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
+                val clipRange = remember(item.advancedOptionsJson) {
+                    id.nido.downloader.core.model.AdvancedOptions.decodeClipRange(item.advancedOptionsJson)
+                }
                 val meta = buildList {
                     add(platform.displayName)
                     add(Formatters.formatShortDate(item.createdAtEpochMs))
+                    if (clipRange != null) {
+                        add("Klip ${Formatters.formatClipRangeLabel(clipRange)}")
+                    }
                     item.fileSizeBytes?.takeIf { it > 0L }?.let {
                         add(Formatters.formatFileSize(it))
                     }

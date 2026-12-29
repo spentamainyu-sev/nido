@@ -63,6 +63,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import id.nido.downloader.core.model.ClipRange
 import id.nido.downloader.core.model.DownloadPreset
 import id.nido.downloader.core.model.ErrorAction
 import id.nido.downloader.core.model.MediaPreview
@@ -82,6 +83,11 @@ fun DownloadScreen(
     onUseClipboardLink: () -> Unit,
     onDismissClipboardBanner: () -> Unit,
     onSelectPreset: (DownloadPreset) -> Unit,
+    onToggleClipEnabled: (Boolean) -> Unit,
+    onClipSliderChanged: (Long, Long) -> Unit,
+    onClipStartInputChanged: (String) -> Unit,
+    onClipEndInputChanged: (String) -> Unit,
+    onResetClipRange: () -> Unit,
     onOpenAdvancedSheet: () -> Unit,
     onCloseAdvancedSheet: () -> Unit,
     onUpdateAdvancedOptions: (id.nido.downloader.core.model.AdvancedOptions) -> Unit,
@@ -273,7 +279,28 @@ fun DownloadScreen(
                 state.preview?.let { preview ->
                     MediaPreviewCard(
                         preview = preview,
-                        selectedPreset = state.selectedPreset
+                        selectedPreset = state.selectedPreset,
+                        activeClipRange = state.activeClipRange
+                    )
+                }
+
+                // Optional clip duration selector (hidden in batch mode)
+                if (!state.isBatchMode && state.detectedBatchUrls.size == 1) {
+                    ClipRangeCard(
+                        isEnabled = state.isClipEnabled,
+                        totalDurationSeconds = state.preview?.durationSeconds ?: 0L,
+                        startInput = state.clipStartInput,
+                        endInput = state.clipEndInput,
+                        startSeconds = state.clipStartSeconds,
+                        endSeconds = state.clipEndSeconds,
+                        activeClipRange = state.activeClipRange,
+                        estimatedFullSizeBytes = state.preview?.estimatedSizeByPreset?.get(state.selectedPreset),
+                        inputError = state.clipInputError,
+                        onToggleEnabled = onToggleClipEnabled,
+                        onSliderChange = onClipSliderChanged,
+                        onStartInputChange = onClipStartInputChanged,
+                        onEndInputChange = onClipEndInputChanged,
+                        onReset = onResetClipRange
                     )
                 }
 
@@ -292,10 +319,17 @@ fun DownloadScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(NidoSpacing.sm)
                             ) {
+                                val firstEstimatedSize = state.preview?.let { preview ->
+                                    Formatters.estimateClippedSizeBytes(
+                                        fullSizeBytes = preview.estimatedSizeByPreset[presets[rowIndex]],
+                                        totalDurationSeconds = preview.durationSeconds,
+                                        clipRange = state.activeClipRange
+                                    )
+                                }
                                 PresetCard(
                                     preset = presets[rowIndex],
                                     selected = state.selectedPreset == presets[rowIndex],
-                                    estimatedSize = state.preview?.estimatedSizeByPreset?.get(presets[rowIndex]),
+                                    estimatedSize = firstEstimatedSize,
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onSelectPreset(presets[rowIndex])
@@ -304,10 +338,17 @@ fun DownloadScreen(
                                 )
                                 if (rowIndex + 1 < presets.size) {
                                     val second = presets[rowIndex + 1]
+                                    val secondEstimatedSize = state.preview?.let { preview ->
+                                        Formatters.estimateClippedSizeBytes(
+                                            fullSizeBytes = preview.estimatedSizeByPreset[second],
+                                            totalDurationSeconds = preview.durationSeconds,
+                                            clipRange = state.activeClipRange
+                                        )
+                                    }
                                     PresetCard(
                                         preset = second,
                                         selected = state.selectedPreset == second,
-                                        estimatedSize = state.preview?.estimatedSizeByPreset?.get(second),
+                                        estimatedSize = secondEstimatedSize,
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             onSelectPreset(second)
@@ -364,7 +405,9 @@ fun DownloadScreen(
         ) {
             Button(
                 onClick = onStartDownload,
-                enabled = !state.isEnqueueing && state.detectedBatchUrls.isNotEmpty(),
+                enabled = !state.isEnqueueing &&
+                    state.detectedBatchUrls.isNotEmpty() &&
+                    !(state.isClipEnabled && !state.isBatchMode && state.clipInputError != null),
                 shape = NidoPillShape,
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
                 modifier = Modifier
@@ -399,6 +442,7 @@ fun DownloadScreen(
             availableFormats = state.preview?.availableFormats.orEmpty(),
             hasLocalCookies = state.hasLocalCookies,
             isAudioPreset = state.selectedPreset.isAudioOnly,
+            isClipActive = state.activeClipRange != null,
             onSelectFormat = onSelectManualFormat,
             onOptionsChange = onUpdateAdvancedOptions,
             onImportCookies = onImportCookies,
@@ -460,7 +504,8 @@ private fun ClipboardBanner(
 @Composable
 private fun MediaPreviewCard(
     preview: MediaPreview,
-    selectedPreset: DownloadPreset
+    selectedPreset: DownloadPreset,
+    activeClipRange: ClipRange?
 ) {
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -505,8 +550,13 @@ private fun MediaPreviewCard(
                             .align(Alignment.BottomEnd)
                             .padding(8.dp)
                     ) {
+                        val badgeText = if (activeClipRange != null) {
+                            Formatters.formatClipRangeLabel(activeClipRange)
+                        } else {
+                            Formatters.formatDuration(preview.durationSeconds)
+                        }
                         Text(
-                            text = Formatters.formatDuration(preview.durationSeconds),
+                            text = badgeText,
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
@@ -525,7 +575,11 @@ private fun MediaPreviewCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                val sizeLabel = preview.estimatedSizeByPreset[selectedPreset]?.let {
+                val sizeLabel = Formatters.estimateClippedSizeBytes(
+                    fullSizeBytes = preview.estimatedSizeByPreset[selectedPreset],
+                    totalDurationSeconds = preview.durationSeconds,
+                    clipRange = activeClipRange
+                )?.let {
                     Formatters.formatFileSize(it)
                 }
                 val metaParts = buildList {

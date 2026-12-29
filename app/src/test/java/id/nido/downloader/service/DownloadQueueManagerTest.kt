@@ -166,6 +166,102 @@ class DownloadQueueManagerTest {
         }
     }
 
+    @Test
+    fun `clip range scales estimate persists to history and survives redownload`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val queueDao = FakeQueueDao()
+            val historyDao = FakeHistoryDao()
+            val receivedClips = mutableListOf<id.nido.downloader.core.model.ClipRange?>()
+            val engine = FakeMediaEngine { params ->
+                receivedClips += params.advancedOptions.clipRange
+                val out = File(params.outputDir, "clip.mp4").apply { writeText("video") }
+                EngineDownloadResult.Success(out)
+            }
+            val manager = DownloadQueueManager(
+                scope = scope,
+                queueDao = queueDao,
+                historyDao = historyDao,
+                mediaEngine = engine,
+                outputPublisher = FakeOutputPublisher(),
+                logStore = DebugLogStore(tempFolder.newFile("log4.txt")),
+                stagingRootDir = tempFolder.newFolder("staging4"),
+                cookiesFileProvider = { null },
+                preferencesProvider = { UserPreferences(maxConcurrentDownloads = 1) },
+                progressThrottleMs = 0L
+            )
+
+            val clip = id.nido.downloader.core.model.ClipRange(300L, 600L)
+            val preview = MediaPreview(
+                url = "https://youtu.be/longvideo",
+                title = "Long Video",
+                uploader = "Channel",
+                platform = Platform.YOUTUBE,
+                thumbnailUrl = null,
+                durationSeconds = 1200L,
+                estimatedSizeByPreset = mapOf(DownloadPreset.BEST_VIDEO to 200_000_000L)
+            )
+            val queued = manager.enqueueFromPreview(
+                preview = preview,
+                preset = DownloadPreset.BEST_VIDEO,
+                advancedOptions = id.nido.downloader.core.model.AdvancedOptions(clipRange = clip)
+            )
+            assertEquals(50_000_000L, queued.estimatedSizeBytes)
+
+            waitUntil { historyDao.snapshot().size == 1 }
+            val history = historyDao.snapshot().first()
+            assertEquals(300L, history.durationSeconds)
+            assertEquals(clip, id.nido.downloader.core.model.AdvancedOptions.decodeClipRange(history.advancedOptionsJson))
+
+            manager.enqueueRedownload(history)
+            waitUntil { receivedClips.size == 2 }
+            assertEquals(listOf(clip, clip), receivedClips)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `batch enqueue clears clip range for multi-url batches`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val queueDao = FakeQueueDao()
+            val historyDao = FakeHistoryDao()
+            val engine = FakeMediaEngine { params ->
+                val out = File(params.outputDir, "ok.mp4").apply { writeText("video") }
+                EngineDownloadResult.Success(out)
+            }
+            val manager = DownloadQueueManager(
+                scope = scope,
+                queueDao = queueDao,
+                historyDao = historyDao,
+                mediaEngine = engine,
+                outputPublisher = FakeOutputPublisher(),
+                logStore = DebugLogStore(tempFolder.newFile("log5.txt")),
+                stagingRootDir = tempFolder.newFolder("staging5"),
+                cookiesFileProvider = { null },
+                preferencesProvider = { UserPreferences(maxConcurrentDownloads = 1) },
+                progressThrottleMs = 0L
+            )
+
+            manager.enqueueBatchUrls(
+                urls = listOf("https://youtu.be/one", "https://youtu.be/two"),
+                preset = DownloadPreset.BEST_VIDEO,
+                advancedOptions = id.nido.downloader.core.model.AdvancedOptions(
+                    clipRange = id.nido.downloader.core.model.ClipRange(60L, 120L)
+                )
+            )
+
+            val items = queueDao.snapshot()
+            assertEquals(2, items.size)
+            items.forEach { item ->
+                assertEquals(null, id.nido.downloader.core.model.AdvancedOptions.decodeClipRange(item.advancedOptionsJson))
+            }
+        } finally {
+            scope.cancel()
+        }
+    }
+
     private suspend fun waitUntil(timeoutMs: Long = 3_000L, predicate: () -> Boolean) {
         val start = System.currentTimeMillis()
         while (!predicate()) {

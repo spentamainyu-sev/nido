@@ -6,9 +6,11 @@ import androidx.lifecycle.viewModelScope
 import id.nido.downloader.core.engine.MediaEngine
 import id.nido.downloader.core.error.IndonesianErrorMapper
 import id.nido.downloader.core.model.AdvancedOptions
+import id.nido.downloader.core.model.ClipRange
 import id.nido.downloader.core.model.DownloadPreset
 import id.nido.downloader.core.model.MediaFormatOption
 import id.nido.downloader.core.storage.CookiesStore
+import id.nido.downloader.core.util.Formatters
 import id.nido.downloader.core.util.UrlValidator
 import id.nido.downloader.data.prefs.UserPreferencesRepository
 import id.nido.downloader.service.DownloadQueueManager
@@ -69,7 +71,18 @@ class DownloadViewModel(
                 detectedBatchUrls = urls,
                 inputError = null,
                 error = null,
-                preview = if (shouldClearPreview) null else it.preview
+                preview = if (shouldClearPreview) null else it.preview,
+                isClipEnabled = if (shouldClearPreview) false else it.isClipEnabled,
+                clipStartInput = if (shouldClearPreview) "00:00" else it.clipStartInput,
+                clipEndInput = if (shouldClearPreview) "" else it.clipEndInput,
+                clipStartSeconds = if (shouldClearPreview) 0L else it.clipStartSeconds,
+                clipEndSeconds = if (shouldClearPreview) 0L else it.clipEndSeconds,
+                clipInputError = if (shouldClearPreview) null else it.clipInputError,
+                advancedOptions = if (shouldClearPreview) {
+                    it.advancedOptions.copy(clipRange = null)
+                } else {
+                    it.advancedOptions
+                }
             )
         }
     }
@@ -84,10 +97,17 @@ class DownloadViewModel(
                 isLoadingPreview = false,
                 error = null,
                 inputError = null,
+                isClipEnabled = false,
+                clipStartInput = "00:00",
+                clipEndInput = "",
+                clipStartSeconds = 0L,
+                clipEndSeconds = 0L,
+                clipInputError = null,
                 advancedOptions = it.advancedOptions.copy(
                     selectedFormatId = null,
                     selectedFormatLabel = null,
-                    useLocalCookies = false
+                    useLocalCookies = false,
+                    clipRange = null
                 )
             )
         }
@@ -158,10 +178,17 @@ class DownloadViewModel(
                     preview = null,
                     detectedBatchUrls = emptyList(),
                     inputError = "Link ini belum terlihat valid. Pastikan diawali https:// atau http:// dan bukan alamat lokal.",
+                    isClipEnabled = false,
+                    clipStartInput = "00:00",
+                    clipEndInput = "",
+                    clipStartSeconds = 0L,
+                    clipEndSeconds = 0L,
+                    clipInputError = null,
                     advancedOptions = it.advancedOptions.copy(
                         selectedFormatId = null,
                         selectedFormatLabel = null,
-                        useLocalCookies = false
+                        useLocalCookies = false,
+                        clipRange = null
                     )
                 )
             }
@@ -176,10 +203,17 @@ class DownloadViewModel(
                     error = null,
                     inputError = null,
                     clipboardUrlCandidate = null,
+                    isClipEnabled = false,
+                    clipStartInput = "00:00",
+                    clipEndInput = "",
+                    clipStartSeconds = 0L,
+                    clipEndSeconds = 0L,
+                    clipInputError = null,
                     advancedOptions = it.advancedOptions.copy(
                         selectedFormatId = null,
                         selectedFormatLabel = null,
-                        useLocalCookies = false
+                        useLocalCookies = false,
+                        clipRange = null
                     )
                 )
             }
@@ -197,10 +231,17 @@ class DownloadViewModel(
                 error = null,
                 inputError = null,
                 clipboardUrlCandidate = null,
+                isClipEnabled = false,
+                clipStartInput = "00:00",
+                clipEndInput = "",
+                clipStartSeconds = 0L,
+                clipEndSeconds = 0L,
+                clipInputError = null,
                 advancedOptions = it.advancedOptions.copy(
                     selectedFormatId = null,
                     selectedFormatLabel = null,
-                    useLocalCookies = false
+                    useLocalCookies = false,
+                    clipRange = null
                 )
             )
         }
@@ -227,12 +268,29 @@ class DownloadViewModel(
             }
             val result = mediaEngine.fetchMetadata(target, cookies)
             result.onSuccess { preview ->
-                _uiState.update {
-                    it.copy(
-                        isLoadingPreview = false,
-                        preview = preview,
-                        error = null
-                    )
+                _uiState.update { current ->
+                    val total = preview.durationSeconds.coerceAtLeast(0L)
+                    if (current.isClipEnabled) {
+                        val endInput = current.clipEndInput.ifBlank {
+                            if (total > 0L) Formatters.formatClipTimestamp(total, total >= 3600L) else ""
+                        }
+                        applyClipInputs(
+                            state = current.copy(isLoadingPreview = false, preview = preview, error = null),
+                            startRaw = current.clipStartInput,
+                            endRaw = endInput
+                        )
+                    } else {
+                        current.copy(
+                            isLoadingPreview = false,
+                            preview = preview,
+                            error = null,
+                            clipStartSeconds = 0L,
+                            clipEndSeconds = total,
+                            clipStartInput = Formatters.formatClipTimestamp(0L, total >= 3600L),
+                            clipEndInput = if (total > 0L) Formatters.formatClipTimestamp(total, total >= 3600L) else "",
+                            clipInputError = null
+                        )
+                    }
                 }
             }.onFailure { err ->
                 val mapped = IndonesianErrorMapper.map(err.message, "Info media belum bisa dimuat")
@@ -254,6 +312,153 @@ class DownloadViewModel(
                 advancedOptions = it.advancedOptions.copy(selectedFormatId = null, selectedFormatLabel = null)
             )
         }
+    }
+
+    fun toggleClipEnabled(enabled: Boolean) {
+        _uiState.update { current ->
+            if (!enabled) {
+                current.copy(
+                    isClipEnabled = false,
+                    clipInputError = null,
+                    advancedOptions = current.advancedOptions.copy(clipRange = null)
+                )
+            } else {
+                val total = current.preview?.durationSeconds?.coerceAtLeast(0L) ?: 0L
+                val useHours = total >= 3600L
+                val startSec = if (total > 0L) current.clipStartSeconds.coerceIn(0L, (total - 1L).coerceAtLeast(0L)) else current.clipStartSeconds
+                val endSec = when {
+                    total > 0L && current.clipEndSeconds in (startSec + 1L)..total -> current.clipEndSeconds
+                    total > 0L -> total
+                    else -> current.clipEndSeconds
+                }
+                val startText = current.clipStartInput.ifBlank { Formatters.formatClipTimestamp(startSec, useHours) }
+                val endText = current.clipEndInput.ifBlank {
+                    if (total > 0L) Formatters.formatClipTimestamp(endSec, useHours) else ""
+                }
+                val next = current.copy(
+                    isClipEnabled = true,
+                    clipStartSeconds = startSec,
+                    clipEndSeconds = endSec,
+                    clipStartInput = startText,
+                    clipEndInput = endText,
+                    clipInputError = null
+                )
+                if (endText.isBlank()) {
+                    next.copy(advancedOptions = next.advancedOptions.copy(clipRange = null))
+                } else {
+                    applyClipInputs(next, startText, endText)
+                }
+            }
+        }
+    }
+
+    fun onClipSliderChanged(startSeconds: Long, endSeconds: Long) {
+        _uiState.update { current ->
+            val total = current.preview?.durationSeconds?.coerceAtLeast(0L) ?: 0L
+            if (total < 2L) return@update current
+            val safeStart = startSeconds.coerceIn(0L, total - 1L)
+            val safeEnd = endSeconds.coerceIn(safeStart + 1L, total)
+            val useHours = total >= 3600L
+            val candidate = ClipRange(safeStart, safeEnd)
+            val activeClip = candidate.takeIf { it.isValid(total) }
+            current.copy(
+                clipStartSeconds = safeStart,
+                clipEndSeconds = safeEnd,
+                clipStartInput = Formatters.formatClipTimestamp(safeStart, useHours),
+                clipEndInput = Formatters.formatClipTimestamp(safeEnd, useHours),
+                clipInputError = null,
+                advancedOptions = current.advancedOptions.copy(clipRange = activeClip)
+            )
+        }
+    }
+
+    fun onClipStartInputChanged(raw: String) {
+        val bounded = raw.take(12)
+        _uiState.update { current ->
+            applyClipInputs(current, startRaw = bounded, endRaw = current.clipEndInput)
+        }
+    }
+
+    fun onClipEndInputChanged(raw: String) {
+        val bounded = raw.take(12)
+        _uiState.update { current ->
+            applyClipInputs(current, startRaw = current.clipStartInput, endRaw = bounded)
+        }
+    }
+
+    fun resetClipRange() {
+        _uiState.update { current ->
+            val total = current.preview?.durationSeconds?.coerceAtLeast(0L) ?: 0L
+            val useHours = total >= 3600L
+            current.copy(
+                clipStartSeconds = 0L,
+                clipEndSeconds = total,
+                clipStartInput = Formatters.formatClipTimestamp(0L, useHours),
+                clipEndInput = if (total > 0L) Formatters.formatClipTimestamp(total, useHours) else "",
+                clipInputError = null,
+                advancedOptions = current.advancedOptions.copy(clipRange = null)
+            )
+        }
+    }
+
+    private fun applyClipInputs(
+        state: DownloadUiState,
+        startRaw: String,
+        endRaw: String
+    ): DownloadUiState {
+        val total = state.preview?.durationSeconds?.takeIf { it > 0L }
+        val startTrimmed = startRaw.trim()
+        val endTrimmed = endRaw.trim()
+
+        if (startTrimmed.isEmpty() || endTrimmed.isEmpty()) {
+            return state.copy(
+                clipStartInput = startRaw,
+                clipEndInput = endRaw,
+                clipInputError = if (endTrimmed.isEmpty() && total == null) null else "Isi waktu mulai dan selesai (mis. 05:00)",
+                advancedOptions = state.advancedOptions.copy(clipRange = null)
+            )
+        }
+
+        val parsedStart = Formatters.parseTimestampToSeconds(startTrimmed)
+        val parsedEnd = Formatters.parseTimestampToSeconds(endTrimmed)
+        if (parsedStart == null || parsedEnd == null) {
+            return state.copy(
+                clipStartInput = startRaw,
+                clipEndInput = endRaw,
+                clipInputError = "Format waktu: MM:SS atau JJ:MM:DD",
+                advancedOptions = state.advancedOptions.copy(clipRange = null)
+            )
+        }
+        if (parsedEnd <= parsedStart) {
+            return state.copy(
+                clipStartInput = startRaw,
+                clipEndInput = endRaw,
+                clipStartSeconds = parsedStart,
+                clipEndSeconds = parsedEnd,
+                clipInputError = "Waktu selesai harus lebih besar dari waktu mulai",
+                advancedOptions = state.advancedOptions.copy(clipRange = null)
+            )
+        }
+        if (total != null && parsedEnd > total) {
+            return state.copy(
+                clipStartInput = startRaw,
+                clipEndInput = endRaw,
+                clipStartSeconds = parsedStart,
+                clipEndSeconds = parsedEnd,
+                clipInputError = "Melebihi durasi video (${Formatters.formatDuration(total)})",
+                advancedOptions = state.advancedOptions.copy(clipRange = null)
+            )
+        }
+
+        val activeClip = ClipRange(parsedStart, parsedEnd).takeIf { it.isValid(total) }
+        return state.copy(
+            clipStartInput = startRaw,
+            clipEndInput = endRaw,
+            clipStartSeconds = parsedStart,
+            clipEndSeconds = parsedEnd,
+            clipInputError = null,
+            advancedOptions = state.advancedOptions.copy(clipRange = activeClip)
+        )
     }
 
     fun openAdvancedSheet() {
@@ -314,6 +519,20 @@ class DownloadViewModel(
         val state = _uiState.value
         if (state.isEnqueueing) return
 
+        if (!state.isBatchMode && state.isClipEnabled) {
+            if (state.clipInputError != null) {
+                return
+            }
+            if (state.clipEndInput.isBlank()) {
+                _uiState.update { it.copy(clipInputError = "Masukkan waktu selesai dulu, ya.") }
+                return
+            }
+        }
+
+        val effectiveOptions = state.advancedOptions.copy(
+            clipRange = if (state.isBatchMode) null else state.activeClipRange
+        )
+
         viewModelScope.launch {
             _uiState.update { it.copy(isEnqueueing = true, inputError = null) }
             try {
@@ -321,7 +540,7 @@ class DownloadViewModel(
                     val count = queueManager.enqueueBatchUrls(
                         urls = state.detectedBatchUrls,
                         preset = state.selectedPreset,
-                        advancedOptions = state.advancedOptions
+                        advancedOptions = effectiveOptions
                     )
                     if (count > 0) {
                         clearUrlInput()
@@ -337,7 +556,7 @@ class DownloadViewModel(
                         queueManager.enqueueFromPreview(
                             preview = preview,
                             preset = state.selectedPreset,
-                            advancedOptions = state.advancedOptions
+                            advancedOptions = effectiveOptions
                         )
                         clearUrlInput()
                         _events.tryEmit(
@@ -352,7 +571,7 @@ class DownloadViewModel(
                             queueManager.enqueueBatchUrls(
                                 urls = listOf(url),
                                 preset = state.selectedPreset,
-                                advancedOptions = state.advancedOptions
+                                advancedOptions = effectiveOptions
                             )
                             clearUrlInput()
                             _events.tryEmit(

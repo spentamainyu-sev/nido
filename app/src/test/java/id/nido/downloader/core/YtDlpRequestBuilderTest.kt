@@ -105,4 +105,66 @@ class YtDlpRequestBuilderTest {
         )
         assertEquals("", YtDlpRequestBuilder.parseSpeed("Merging formats into output.mp4"))
     }
+
+    @Test
+    fun `maps clip range to download sections disables aria2c and continue and adds filename tag`() {
+        val outDir = tempFolder.newFolder("clip")
+        val spec = YtDlpRequestBuilder.buildDownloadSpec(
+            url = "https://www.youtube.com/watch?v=abc",
+            preset = DownloadPreset.BEST_VIDEO,
+            platform = Platform.YOUTUBE,
+            outputDir = outDir,
+            advancedOptions = AdvancedOptions(
+                clipRange = id.nido.downloader.core.model.ClipRange(300L, 600L),
+                useAria2c = true
+            )
+        )
+
+        assertEquals("*300-600", spec.getOptionValue("--download-sections"))
+        assertFalse(spec.hasOption("--force-keyframes-at-cuts"))
+        assertFalse(spec.hasOption("--downloader"))
+        assertFalse(spec.hasOption("--continue"))
+        assertTrue(spec.getOptionValue("-o").orEmpty().contains("[05m00s-10m00s]"))
+    }
+
+    @Test
+    fun `applies force keyframes at cuts only for non-audio clips`() {
+        val outDir = tempFolder.newFolder("clip_precise")
+        val videoSpec = YtDlpRequestBuilder.buildDownloadSpec(
+            url = "https://www.youtube.com/watch?v=abc",
+            preset = DownloadPreset.BEST_VIDEO,
+            platform = Platform.YOUTUBE,
+            outputDir = outDir,
+            advancedOptions = AdvancedOptions(
+                clipRange = id.nido.downloader.core.model.ClipRange(60L, 120L),
+                forceKeyframesAtCuts = true
+            )
+        )
+        assertTrue(videoSpec.hasOption("--force-keyframes-at-cuts"))
+
+        val audioSpec = YtDlpRequestBuilder.buildDownloadSpec(
+            url = "https://www.youtube.com/watch?v=abc",
+            preset = DownloadPreset.AUDIO_MP3,
+            platform = Platform.YOUTUBE,
+            outputDir = outDir,
+            advancedOptions = AdvancedOptions(
+                clipRange = id.nido.downloader.core.model.ClipRange(60L, 120L),
+                forceKeyframesAtCuts = true
+            )
+        )
+        assertFalse(audioSpec.hasOption("--force-keyframes-at-cuts"))
+        assertEquals("*60-120", audioSpec.getOptionValue("--download-sections"))
+        assertTrue(audioSpec.hasOption("-x"))
+    }
+
+    @Test
+    fun `parses ffmpeg time and speed progress line`() {
+        val parsed = YtDlpRequestBuilder.parseFfmpegProgress(
+            "frame= 120 fps=40 q=-1.0 size= 5120kB time=00:01:30.50 bitrate= 460.0kbits/s speed=2.4x"
+        )
+        assertEquals(90.5, parsed!!.elapsedSeconds, 0.01)
+        assertEquals("2.4x", parsed.speedText)
+        assertEquals(2.4, parsed.speedMultiplier!!, 0.01)
+        assertEquals(null, YtDlpRequestBuilder.parseFfmpegProgress("size=0kB time=N/A bitrate=N/A"))
+    }
 }

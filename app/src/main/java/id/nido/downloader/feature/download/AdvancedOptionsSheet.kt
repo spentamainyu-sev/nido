@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Cookie
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Speed
@@ -52,6 +53,7 @@ fun AdvancedOptionsSheet(
     availableFormats: List<MediaFormatOption>,
     hasLocalCookies: Boolean,
     isAudioPreset: Boolean,
+    isClipActive: Boolean,
     onSelectFormat: (MediaFormatOption?) -> Unit,
     onOptionsChange: (AdvancedOptions) -> Unit,
     onImportCookies: (Uri) -> Unit,
@@ -133,6 +135,37 @@ fun AdvancedOptionsSheet(
                         horizontalArrangement = Arrangement.spacedBy(NidoSpacing.sm)
                     ) {
                         Icon(
+                            imageVector = Icons.Rounded.ContentCut,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Column {
+                            Text("Potong presisi (lebih lambat)", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Tepat sampai detik yang dipilih, tetapi proses pemotongan lebih lama di perangkat.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = options.forceKeyframesAtCuts,
+                        onCheckedChange = { onOptionsChange(options.copy(forceKeyframesAtCuts = it)) }
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(NidoSpacing.sm)
+                    ) {
+                        Icon(
                             imageVector = Icons.Rounded.Subtitles,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
@@ -183,14 +216,19 @@ fun AdvancedOptionsSheet(
                     Column {
                         Text("Mode unduhan multi-koneksi", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "Pakai aria2c untuk mempercepat file besar",
+                            if (isClipActive) {
+                                "Otomatis nonaktif saat memotong durasi video"
+                            } else {
+                                "Pakai aria2c untuk mempercepat file besar"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
                 Switch(
-                    checked = options.useAria2c,
+                    checked = options.useAria2c && !isClipActive,
+                    enabled = !isClipActive,
                     onCheckedChange = { onOptionsChange(options.copy(useAria2c = it)) }
                 )
             }

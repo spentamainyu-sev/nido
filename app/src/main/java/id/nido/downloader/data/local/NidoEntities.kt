@@ -69,5 +69,6 @@ data class DownloadHistoryEntity(
     val errorTitle: String? = null,
     val errorMessage: String? = null,
     val errorDetail: String? = null,
+    val advancedOptionsJson: String = "{}",
     val createdAtEpochMs: Long = System.currentTimeMillis()
 )

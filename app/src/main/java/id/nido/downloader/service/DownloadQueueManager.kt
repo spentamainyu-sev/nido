@@ -12,6 +12,7 @@ import id.nido.downloader.core.model.MediaPreview
 import id.nido.downloader.core.model.Platform
 import id.nido.downloader.core.model.QueueStatus
 import id.nido.downloader.core.storage.MediaOutputPublisher
+import id.nido.downloader.core.util.Formatters
 import id.nido.downloader.core.util.PlatformDetector
 import id.nido.downloader.core.util.UrlValidator
 import id.nido.downloader.data.local.DownloadHistoryEntity
@@ -71,6 +72,13 @@ class DownloadQueueManager(
         val id = UUID.randomUUID().toString()
         val stagingDir = File(stagingRootDir, id)
         val now = System.currentTimeMillis()
+        val normalizedClip = advancedOptions.clipRange?.takeIf { it.isValid(preview.durationSeconds) }
+        val normalizedAdvanced = advancedOptions.copy(clipRange = normalizedClip)
+        val estimatedSize = Formatters.estimateClippedSizeBytes(
+            fullSizeBytes = preview.estimatedSizeByPreset[preset],
+            totalDurationSeconds = preview.durationSeconds,
+            clipRange = normalizedClip
+        )
         val entity = DownloadQueueEntity(
             id = id,
             url = preview.url,
@@ -80,8 +88,8 @@ class DownloadQueueManager(
             thumbnailUrl = preview.thumbnailUrl,
             durationSeconds = preview.durationSeconds,
             preset = preset.name,
-            estimatedSizeBytes = preview.estimatedSizeByPreset[preset],
-            advancedOptionsJson = json.encodeToString(advancedOptions),
+            estimatedSizeBytes = estimatedSize,
+            advancedOptionsJson = json.encodeToString(normalizedAdvanced),
             status = QueueStatus.QUEUED.name,
             stagingDirPath = stagingDir.absolutePath,
             createdAtEpochMs = now,
@@ -100,6 +108,11 @@ class DownloadQueueManager(
     ): Int {
         val validUrls = urls.map { it.trim() }.filter { UrlValidator.isValidHttpUrl(it) }.distinct()
         if (validUrls.isEmpty()) return 0
+        val effectiveAdvanced = if (validUrls.size > 1) {
+            advancedOptions.copy(clipRange = null)
+        } else {
+            advancedOptions.copy(clipRange = advancedOptions.clipRange?.takeIf { it.isValid() })
+        }
         val now = System.currentTimeMillis()
         val entities = validUrls.mapIndexed { index, url ->
             val id = UUID.randomUUID().toString()
@@ -112,7 +125,7 @@ class DownloadQueueManager(
                 title = "${platform.displayName} • ${UrlValidator.extractHostDisplay(url)}",
                 uploader = platform.displayName,
                 preset = preset.name,
-                advancedOptionsJson = json.encodeToString(advancedOptions),
+                advancedOptionsJson = json.encodeToString(effectiveAdvanced),
                 status = QueueStatus.QUEUED.name,
                 stagingDirPath = stagingDir.absolutePath,
                 createdAtEpochMs = now + index,
@@ -143,6 +156,7 @@ class DownloadQueueManager(
             durationSeconds = historyItem.durationSeconds,
             preset = historyItem.preset,
             estimatedSizeBytes = historyItem.fileSizeBytes,
+            advancedOptionsJson = historyItem.advancedOptionsJson.ifBlank { "{}" },
             status = QueueStatus.QUEUED.name,
             stagingDirPath = stagingDir.absolutePath,
             createdAtEpochMs = now,
@@ -307,6 +321,7 @@ class DownloadQueueManager(
                         outputUri = published.uriString,
                         outputDisplayPath = published.displayPath
                     )
+                    val activeClip = advanced.clipRange?.takeIf { it.isValid() }
                     historyDao.insert(
                         DownloadHistoryEntity(
                             id = UUID.randomUUID().toString(),
@@ -316,13 +331,14 @@ class DownloadQueueManager(
                             title = item.title,
                             uploader = item.uploader,
                             thumbnailUrl = item.thumbnailUrl?.takeIf { UrlValidator.isSafeThumbnailUrl(it) },
-                            durationSeconds = item.durationSeconds,
+                            durationSeconds = activeClip?.durationSeconds ?: item.durationSeconds,
                             preset = preset.name,
                             status = HistoryStatus.COMPLETED.name,
                             fileSizeBytes = published.fileSizeBytes,
                             mimeType = published.mimeType,
                             outputUri = published.uriString,
                             outputDisplayPath = published.displayPath,
+                            advancedOptionsJson = item.advancedOptionsJson,
                             createdAtEpochMs = System.currentTimeMillis()
                         )
                     )
@@ -374,6 +390,9 @@ class DownloadQueueManager(
             errorAction = errorAction,
             errorDetail = technicalDetail
         )
+        val activeClip = runCatching {
+            json.decodeFromString<AdvancedOptions>(item.advancedOptionsJson).clipRange?.takeIf { it.isValid() }
+        }.getOrNull()
         historyDao.insert(
             DownloadHistoryEntity(
                 id = UUID.randomUUID().toString(),
@@ -383,12 +402,13 @@ class DownloadQueueManager(
                 title = item.title,
                 uploader = item.uploader,
                 thumbnailUrl = item.thumbnailUrl?.takeIf { UrlValidator.isSafeThumbnailUrl(it) },
-                durationSeconds = item.durationSeconds,
+                durationSeconds = activeClip?.durationSeconds ?: item.durationSeconds,
                 preset = preset.name,
                 status = HistoryStatus.FAILED.name,
                 errorTitle = errorTitle,
                 errorMessage = errorMessage,
                 errorDetail = technicalDetail,
+                advancedOptionsJson = item.advancedOptionsJson,
                 createdAtEpochMs = System.currentTimeMillis()
             )
         )

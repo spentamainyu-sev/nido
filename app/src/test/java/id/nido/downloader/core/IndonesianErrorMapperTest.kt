@@ -42,4 +42,12 @@ class IndonesianErrorMapperTest {
         assertEquals("Koneksi internet bermasalah", mapped.title)
         assertEquals(ErrorAction.RETRY, mapped.suggestedAction)
     }
+
+    @Test
+    fun `maps download-sections failure to clip trim message`() {
+        val mapped = IndonesianErrorMapper.map("ERROR: --download-sections failed: invalid duration")
+        assertEquals("Potong durasi gagal", mapped.title)
+        assertEquals(ErrorAction.RETRY, mapped.suggestedAction)
+        assertTrue(mapped.message.contains("dipotong"))
+    }
 }

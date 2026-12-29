@@ -64,14 +64,59 @@ enum class ErrorAction(val label: String) {
 }
 
 @Serializable
+data class ClipRange(
+    val startSeconds: Long,
+    val endSeconds: Long
+) {
+    val durationSeconds: Long
+        get() = (endSeconds - startSeconds).coerceAtLeast(0L)
+
+    fun isValid(totalDurationSeconds: Long? = null): Boolean {
+        if (startSeconds < 0L || endSeconds <= startSeconds) return false
+        if (endSeconds > MAX_CLIP_SECONDS) return false
+        if (totalDurationSeconds != null && totalDurationSeconds > 0L) {
+            if (endSeconds > totalDurationSeconds) return false
+            if (startSeconds == 0L && endSeconds >= totalDurationSeconds) return false
+        }
+        return true
+    }
+
+    fun toYtDlpSectionArg(): String {
+        require(startSeconds >= 0L && endSeconds > startSeconds && endSeconds <= MAX_CLIP_SECONDS) {
+            "Invalid clip range"
+        }
+        return "*$startSeconds-$endSeconds"
+    }
+
+    companion object {
+        const val MAX_CLIP_SECONDS: Long = 86_400L * 7L // 7 days upper safety bound
+    }
+}
+
+@Serializable
 data class AdvancedOptions(
     val selectedFormatId: String? = null,
     val selectedFormatLabel: String? = null,
     val downloadSubtitles: Boolean = false,
     val subtitleLanguage: String = "id,en",
     val useLocalCookies: Boolean = false,
-    val useAria2c: Boolean = false
-)
+    val useAria2c: Boolean = false,
+    val clipRange: ClipRange? = null,
+    val forceKeyframesAtCuts: Boolean = false
+) {
+    companion object {
+        private val lenientJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+
+        fun decodeClipRange(advancedOptionsJson: String?): ClipRange? {
+            if (advancedOptionsJson.isNullOrBlank() || advancedOptionsJson == "{}") return null
+            return runCatching {
+                lenientJson.decodeFromString<AdvancedOptions>(advancedOptionsJson)
+                    .clipRange
+                    ?.takeIf { it.isValid() }
+            }.getOrNull()
+        }
+    }
+}
 
 data class MediaFormatOption(
     val formatId: String,

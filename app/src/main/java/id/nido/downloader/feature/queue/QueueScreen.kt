@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -200,8 +201,18 @@ private fun QueueItemCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    val clipRange = remember(item.advancedOptionsJson) {
+                        id.nido.downloader.core.model.AdvancedOptions.decodeClipRange(item.advancedOptionsJson)
+                    }
+                    val queueMeta = buildList {
+                        add(platform.displayName)
+                        add(preset.title)
+                        if (clipRange != null) {
+                            add("Klip ${Formatters.formatClipRangeLabel(clipRange)}")
+                        }
+                    }
                     Text(
-                        text = "${platform.displayName} • ${preset.title}",
+                        text = queueMeta.joinToString(" • "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

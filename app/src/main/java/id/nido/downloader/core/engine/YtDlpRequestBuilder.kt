@@ -3,7 +3,14 @@ package id.nido.downloader.core.engine
 import id.nido.downloader.core.model.AdvancedOptions
 import id.nido.downloader.core.model.DownloadPreset
 import id.nido.downloader.core.model.Platform
+import id.nido.downloader.core.util.Formatters
 import java.io.File
+
+data class ParsedFfmpegProgress(
+    val elapsedSeconds: Double,
+    val speedText: String,
+    val speedMultiplier: Double?
+)
 
 data class YtDlpCommandSpec(
     val url: String,
@@ -24,13 +31,25 @@ object YtDlpRequestBuilder {
         cookiesFile: File? = null
     ): YtDlpCommandSpec {
         val opts = mutableListOf<Pair<String, String?>>()
+        val activeClip = advancedOptions.clipRange?.takeIf { it.isValid() }
 
         opts += "--no-playlist" to null
-        opts += "--continue" to null
+        if (activeClip == null) {
+            opts += "--continue" to null
+        }
         opts += "--no-mtime" to null
         opts += "--newline" to null
         opts += "-P" to outputDir.absolutePath
-        opts += "-o" to "%(title).100s [%(id)s].%(ext)s"
+        if (activeClip != null) {
+            val clipTag = Formatters.formatClipFilenameTag(activeClip)
+            opts += "-o" to "%(title).75s [%(id)s] [$clipTag].%(ext)s"
+            opts += "--download-sections" to activeClip.toYtDlpSectionArg()
+            if (advancedOptions.forceKeyframesAtCuts && !preset.isAudioOnly) {
+                opts += "--force-keyframes-at-cuts" to null
+            }
+        } else {
+            opts += "-o" to "%(title).100s [%(id)s].%(ext)s"
+        }
 
         val formatSelector = resolveFormatSelector(preset, platform, advancedOptions)
         opts += "-f" to formatSelector
@@ -57,7 +76,7 @@ object YtDlpRequestBuilder {
             opts += "--cookies" to cookiesFile.absolutePath
         }
 
-        if (advancedOptions.useAria2c) {
+        if (advancedOptions.useAria2c && activeClip == null) {
             opts += "--downloader" to "libaria2c.so"
             opts += "--downloader-args" to "aria2c:--summary-interval=1 --max-connection-per-server=4 --min-split-size=1M"
         }
@@ -122,9 +141,29 @@ object YtDlpRequestBuilder {
     }
 
     private val speedRegex = Regex("""at\s+([0-9.]+\s*[KMGTP]?i?B/s)""", RegexOption.IGNORE_CASE)
+    private val ffmpegTimeRegex = Regex("""time=\s*(\d{1,3}):(\d{2}):(\d{2}(?:\.\d+)?)""")
+    private val ffmpegSpeedRegex = Regex("""speed=\s*([0-9]+(?:\.[0-9]+)?x)""", RegexOption.IGNORE_CASE)
 
     fun parseSpeed(line: String?): String {
         if (line.isNullOrBlank()) return ""
         return speedRegex.find(line)?.groupValues?.getOrNull(1)?.trim().orEmpty()
+    }
+
+    fun parseFfmpegProgress(line: String?): ParsedFfmpegProgress? {
+        if (line.isNullOrBlank()) return null
+        val match = ffmpegTimeRegex.find(line) ?: return null
+        val hours = match.groupValues[1].toDoubleOrNull() ?: return null
+        val minutes = match.groupValues[2].toDoubleOrNull() ?: return null
+        val seconds = match.groupValues[3].toDoubleOrNull() ?: return null
+        val elapsed = (hours * 3600.0) + (minutes * 60.0) + seconds
+        if (!elapsed.isFinite() || elapsed < 0.0) return null
+
+        val speedText = ffmpegSpeedRegex.find(line)?.groupValues?.getOrNull(1)?.trim().orEmpty()
+        val multiplier = speedText.removeSuffix("x").removeSuffix("X").toDoubleOrNull()?.takeIf { it > 0.0 }
+        return ParsedFfmpegProgress(
+            elapsedSeconds = elapsed,
+            speedText = speedText,
+            speedMultiplier = multiplier
+        )
     }
 }
